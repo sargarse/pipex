@@ -56,26 +56,25 @@ void	check_args(int argc)
 int	main(int argc, char **argv, char **envp)
 {
 	t_pipex	pipex;
-	pid_t	pid1;
-	pid_t	pid2;
+	int		status;
 
 	check_args(argc);
 	init_pipex(&pipex, argc, argv, envp);
 	if (pipe(pipex.pipefd) == -1)
 		handle_error("Pipe");
-	pid1 = fork();
-	if (pid1 < 0)
+	pipex.pid1 = fork();
+	if (pipex.pid1 < 0)
 		handle_error("Fork");
-	if (pid1 == 0)
+	if (pipex.pid1 == 0)
 		first_child(pipex.pipefd, &pipex, envp);
-	pid2 = fork();
-	if (pid2 < 0)
+	pipex.pid2 = fork();
+	if (pipex.pid2 < 0)
 		handle_error("Fork");
-	if (pid2 == 0)
+	if (pipex.pid2 == 0)
 		second_child(pipex.pipefd, &pipex, envp);
 	close_pipes(&pipex);
-	waitpid(pid1, NULL, 0);
-	waitpid(pid2, NULL, 0);
+	waitpid(pipex.pid1, NULL, 0);
+	waitpid(pipex.pid2, NULL, 0);
 	cleanup_pipex(&pipex);
 	return (0);
 }
